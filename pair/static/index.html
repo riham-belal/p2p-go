@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2P Pair</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0c0f0a;
+    --bg2: #141a10;
+    --bg3: #1a2215;
+    --border: #243020;
+    --accent: #7dff6b;
+    --accent2: #00d9ff;
+    --amber: #ffb547;
+    --red: #ff4d6d;
+    --text: #c5d4be;
+    --muted: #4a6040;
+    --mono: 'JetBrains Mono', monospace;
+    --display: 'Syne', sans-serif;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(125,255,107,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(125,255,107,0.025) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed; bottom: -200px; right: -100px;
+    width: 500px; height: 400px;
+    background: radial-gradient(ellipse, rgba(125,255,107,0.05) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  .wrap { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 24px 60px; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 42px; height: 42px;
+    border: 1.5px solid var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 16px rgba(125,255,107,0.2);
+  }
+  h1 { font-family: var(--display); font-size: 22px; font-weight: 800; color: #fff; }
+  h1 span { color: var(--accent); }
+  .badge {
+    background: rgba(125,255,107,0.1); color: var(--accent);
+    border: 1px solid rgba(125,255,107,0.2);
+    padding: 4px 14px; border-radius: 20px; font-size: 12px;
+  }
+
+  .info-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    margin-bottom: 28px;
+  }
+  .info-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 20px;
+  }
+  .info-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .info-val { font-size: 18px; font-weight: 600; color: #fff; }
+  .info-val.accent { color: var(--accent); font-family: var(--display); font-size: 24px; font-weight: 800; }
+
+  .panel {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 20px;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  .panel-title {
+    font-family: var(--display); font-size: 14px; font-weight: 700;
+    color: #fff; display: flex; align-items: center; gap: 8px;
+  }
+  .tag {
+    font-family: var(--mono); font-size: 10px;
+    background: rgba(125,255,107,0.1); color: var(--accent);
+    border: 1px solid rgba(125,255,107,0.2);
+    padding: 2px 8px; border-radius: 4px;
+  }
+  .panel-body { padding: 20px; }
+
+  .field { margin-bottom: 14px; }
+  label { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  input[type=text] {
+    width: 100%; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); font-family: var(--mono); font-size: 13px;
+    padding: 10px 14px; outline: none; transition: all .2s;
+  }
+  input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(125,255,107,0.1); }
+  input[type=text]::placeholder { color: var(--muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 8px; border: none;
+    font-family: var(--mono); font-size: 13px; cursor: pointer;
+    font-weight: 600; transition: all .2s;
+  }
+  .btn-accent { background: var(--accent); color: #000; box-shadow: 0 0 20px rgba(125,255,107,0.3); }
+  .btn-accent:hover { background: #9dff90; }
+  .btn-cyan { background: var(--accent2); color: #000; box-shadow: 0 0 20px rgba(0,217,255,0.3); }
+  .btn-cyan:hover { background: #22e5ff; }
+  .btn-sm {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text); padding: 6px 14px; font-size: 11px;
+    border-radius: 6px; cursor: pointer; font-family: var(--mono);
+    transition: all .2s;
+  }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-dl {
+    background: rgba(0,217,255,0.1); color: var(--accent2);
+    border: 1px solid rgba(0,217,255,0.2);
+    padding: 5px 14px; border-radius: 6px; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; transition: all .2s;
+  }
+  .btn-dl:hover { background: rgba(0,217,255,0.2); }
+
+  .result {
+    margin-top: 14px; padding: 14px; background: var(--bg);
+    border-radius: 8px; border-left: 3px solid var(--accent);
+    font-size: 12px; line-height: 1.7; display: none;
+  }
+  .result.show { display: block; animation: fadeIn .3s; }
+  .result.error { border-color: var(--red); }
+  .result.success { border-color: var(--accent); }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Files grid */
+  .files-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .file-card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 10px;
+    transition: border-color .2s;
+  }
+  .file-card:hover { border-color: var(--accent); }
+  .file-icon { font-size: 20px; }
+  .file-name { font-size: 12px; color: var(--text); word-break: break-all; }
+
+  /* Search results */
+  .peer-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: var(--bg); border-radius: 8px;
+    margin-bottom: 8px; border: 1px solid var(--border);
+  }
+  .peer-ip {
+    color: var(--accent2); font-size: 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* Log */
+  .log-area {
+    background: var(--bg); border-radius: 8px; padding: 12px;
+    height: 140px; overflow-y: auto; font-size: 11px; line-height: 1.9;
+    border: 1px solid var(--border);
+  }
+  .log-area::-webkit-scrollbar { width: 3px; }
+  .log-area::-webkit-scrollbar-thumb { background: var(--border); }
+  .ll { display: flex; gap: 10px; }
+  .lt { color: var(--muted); min-width: 65px; }
+  .lm.ok { color: var(--accent); }
+  .lm.err { color: var(--red); }
+  .lm.info { color: var(--accent2); }
+  .lm.dl { color: var(--amber); }
+
+  @media(max-width:600px) { .info-bar { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">◈</div>
+      <div>
+        <h1>Pair <span id="h-port">—</span></h1>
+        <div style="color:var(--muted);font-size:11px;margin-top:2px">Nœud P2P · Client + Serveur</div>
+      </div>
+    </div>
+    <div class="badge" id="h-status">⬤ Actif</div>
+  </header>
+
+  <div class="info-bar">
+    <div class="info-card">
+      <div class="info-label">Port TCP</div>
+      <div class="info-val accent" id="info-port">—</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">Fichiers partagés</div>
+      <div class="info-val accent" id="info-count">—</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">Dossier</div>
+      <div class="info-val" id="info-folder" style="font-size:13px">—</div>
+    </div>
+  </div>
+
+  <!-- Mes fichiers -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Mes fichiers partagés <span class="tag">LOCAL</span></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sm" onclick="loadInfo()">↺</button>
+        <button class="btn btn-sm btn-accent" onclick="registerNow()" style="border:none">⊕ Ré-enregistrer</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="files-grid" id="files-grid">
+        <div style="color:var(--muted);font-size:12px">Chargement...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rechercher -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Rechercher dans le réseau <span class="tag">SEARCH</span></div>
+    </div>
+    <div class="panel-body">
+      <div style="display:flex;gap:10px">
+        <input type="text" id="search-in" placeholder="nom_du_fichier.txt" style="flex:1" onkeydown="if(event.key==='Enter')doSearch()">
+        <button class="btn btn-cyan" onclick="doSearch()">⌕ Chercher</button>
+      </div>
+      <div id="search-res" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Activité</div>
+      <button class="btn-sm" onclick="document.getElementById('log').innerHTML=''">✕</button>
+    </div>
+    <div class="panel-body">
+      <div class="log-area" id="log"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Auto-detect API port (HTTP port = TCP port + 1000, default 9001)
+const params = new URLSearchParams(location.search);
+const API_PORT = params.get('port') || location.port || '9001';
+const API = `http://localhost:${API_PORT}/api`;
+
+function log(msg, type='info') {
+  const now = new Date().toLocaleTimeString('fr-FR');
+  const d = document.getElementById('log');
+  d.innerHTML += `<div class="ll"><span class="lt">${now}</span><span class="lm ${type}">${msg}</span></div>`;
+  d.scrollTop = d.scrollHeight;
+}
+
+function fileIcon(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  if (['jpg','jpeg','png','gif','webp','svg'].includes(ext)) return '🖼';
+  if (['mp4','avi','mov','mkv'].includes(ext)) return '🎬';
+  if (['mp3','wav','flac','ogg'].includes(ext)) return '🎵';
+  if (['pdf'].includes(ext)) return '📄';
+  if (['zip','tar','gz','rar'].includes(ext)) return '📦';
+  if (['py','go','js','ts','c','cpp','java'].includes(ext)) return '💻';
+  return '📁';
+}
+
+async function loadInfo() {
+  try {
+    const res = await fetch(`${API}/info`);
+    const data = await res.json();
+    document.getElementById('h-port').textContent = data.port;
+    document.getElementById('info-port').textContent = data.port;
+    document.getElementById('info-folder').textContent = data.dossier;
+    document.getElementById('info-count').textContent = (data.fichiers||[]).length;
+
+    const grid = document.getElementById('files-grid');
+    if (!data.fichiers || !data.fichiers.length) {
+      grid.innerHTML = '<div style="color:var(--muted);font-size:12px;grid-column:1/-1">Aucun fichier dans le dossier de partage</div>';
+      return;
+    }
+    grid.innerHTML = data.fichiers.map(f => `
+      <div class="file-card">
+        <span class="file-icon">${fileIcon(f)}</span>
+        <span class="file-name">${f}</span>
+      </div>`).join('');
+  } catch(e) {
+    log('Impossible de joindre ce pair — lancez pair/main.go d\'abord', 'err');
+  }
+}
+
+async function registerNow() {
+  try {
+    const res = await fetch(`${API}/register`, {method:'POST'});
+    const data = await res.json();
+    log('Enregistrement → ' + data.result, 'ok');
+  } catch(e) {
+    log('Erreur enregistrement: ' + e.message, 'err');
+  }
+}
+
+async function doSearch() {
+  const nom = document.getElementById('search-in').value.trim();
+  if (!nom) return;
+  const box = document.getElementById('search-res');
+  box.innerHTML = '<div style="color:var(--muted);font-size:12px">Recherche en cours...</div>';
+  log(`Recherche: "${nom}"`, 'info');
+  try {
+    const res = await fetch(`${API}/search?fichier=${encodeURIComponent(nom)}`);
+    const data = await res.json();
+    if (!data.pairs || !data.pairs.length) {
+      box.innerHTML = `<div class="result show error" style="display:block">✕ Fichier <b>${nom}</b> introuvable dans le réseau P2P</div>`;
+      log(`"${nom}" → introuvable`, 'err');
+      return;
+    }
+    log(`"${nom}" → ${data.pairs.length} pair(s)`, 'ok');
+    box.innerHTML = `<div style="margin-bottom:10px;font-size:12px;color:var(--muted)">✓ Fichier trouvé chez ${data.pairs.length} pair(s) :</div>` +
+      data.pairs.map(ip => `
+        <div class="peer-row">
+          <div class="peer-ip">◈ ${ip}</div>
+          <button class="btn-dl" onclick="download('${ip}','${nom}')">⬇ Télécharger</button>
+        </div>`).join('');
+  } catch(e) {
+    box.innerHTML = `<div class="result show error" style="display:block">✕ Erreur de connexion à l'index</div>`;
+  }
+}
+
+async function download(adresse, fichier) {
+  log(`Téléchargement: ${fichier} depuis ${adresse}...`, 'dl');
+  try {
+    const res = await fetch(`${API}/download`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({adresse, fichier})
+    });
+    const data = await res.json();
+    if (data.error) { log('✕ ' + data.error, 'err'); return; }
+    log('✓ ' + data.result, 'ok');
+    loadInfo(); // refresh file list
+  } catch(e) {
+    log('✕ Erreur téléchargement: ' + e.message, 'err');
+  }
+}
+
+loadInfo();
+setInterval(loadInfo, 6000);
+log(`Interface pair chargée (port API: ${API_PORT})`, 'info');
+</script>
+</body>
+</html>

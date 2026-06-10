@@ -1,0 +1,28 @@
+# Binaires Go
+*.exe
+*.out
+p2p-*
+
+# Base de données SQLite
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Dossiers de fichiers partagés (données locales)
+fichiers/
+fichiers2/
+fichiers3/
+fichiers4/
+
+# Modules Go
+vendor/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp

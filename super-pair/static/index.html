@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P2P Index — Super-Pair</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0e14;
+    --bg2: #111720;
+    --bg3: #161e2b;
+    --border: #1e2d42;
+    --accent: #00d9ff;
+    --accent2: #7c3aed;
+    --green: #00e5a0;
+    --red: #ff4d6d;
+    --amber: #ffb547;
+    --text: #c8d8e8;
+    --muted: #4a6280;
+    --mono: 'JetBrains Mono', monospace;
+    --display: 'Syne', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,217,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,217,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow top */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(0,217,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px 60px; }
+
+  /* Header */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 42px; height: 42px;
+    border: 1.5px solid var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+    font-size: 20px;
+    box-shadow: 0 0 16px rgba(0,217,255,0.2);
+  }
+  h1 { font-family: var(--display); font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  h1 span { color: var(--accent); }
+  .status-dot {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--green); font-size: 12px;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* Stats bar */
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px; margin-bottom: 32px;
+  }
+  .stat {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    position: relative; overflow: hidden;
+  }
+  .stat::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    opacity: 0.6;
+  }
+  .stat-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .stat-value { font-family: var(--display); font-size: 32px; font-weight: 800; color: #fff; }
+  .stat-value.green { color: var(--green); }
+  .stat-value.amber { color: var(--amber); }
+
+  /* Main grid */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } }
+
+  /* Panels */
+  .panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  .panel-title {
+    font-family: var(--display); font-size: 14px; font-weight: 700;
+    color: #fff; display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title .tag {
+    font-family: var(--mono); font-size: 10px; font-weight: 400;
+    background: rgba(0,217,255,0.1); color: var(--accent);
+    border: 1px solid rgba(0,217,255,0.2);
+    padding: 2px 8px; border-radius: 4px;
+  }
+  .panel-body { padding: 20px; }
+
+  /* Form */
+  .field { margin-bottom: 14px; }
+  label { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  input[type=text] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input[type=text]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,217,255,0.1);
+  }
+  input[type=text]::placeholder { color: var(--muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 8px; border: none;
+    font-family: var(--mono); font-size: 13px; cursor: pointer;
+    font-weight: 600; transition: all .2s;
+  }
+  .btn-primary {
+    background: var(--accent); color: #000;
+    box-shadow: 0 0 20px rgba(0,217,255,0.3);
+  }
+  .btn-primary:hover { background: #22e5ff; box-shadow: 0 0 28px rgba(0,217,255,0.5); }
+  .btn-green { background: var(--green); color: #000; box-shadow: 0 0 20px rgba(0,229,160,0.3); }
+  .btn-green:hover { background: #1affc0; }
+  .btn-ghost {
+    background: transparent; color: var(--red);
+    border: 1px solid var(--red); padding: 5px 12px;
+    font-size: 11px;
+  }
+  .btn-ghost:hover { background: rgba(255,77,109,0.1); }
+
+  /* Result box */
+  .result {
+    margin-top: 14px; padding: 14px;
+    background: var(--bg); border-radius: 8px;
+    border-left: 3px solid var(--accent);
+    font-size: 12px; line-height: 1.7;
+    display: none;
+  }
+  .result.show { display: block; animation: fadeIn .3s ease; }
+  .result.error { border-color: var(--red); }
+  .result.success { border-color: var(--green); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Peers table */
+  .peers-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; padding: 10px 14px;
+    font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); border-bottom: 1px solid var(--border);
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid rgba(30,45,66,0.5); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(0,217,255,0.02); }
+  .ip-badge {
+    background: rgba(124,58,237,0.15); color: #a78bfa;
+    border: 1px solid rgba(124,58,237,0.3);
+    padding: 3px 10px; border-radius: 6px; font-size: 12px;
+  }
+  .files-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  .file-tag {
+    background: rgba(0,217,255,0.08); color: var(--accent);
+    border: 1px solid rgba(0,217,255,0.15);
+    padding: 2px 8px; border-radius: 4px; font-size: 11px;
+  }
+  .empty { color: var(--muted); font-size: 12px; padding: 24px; text-align: center; }
+
+  /* Search result IPs */
+  .ip-result {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(0,229,160,0.1); color: var(--green);
+    border: 1px solid rgba(0,229,160,0.2);
+    padding: 6px 14px; border-radius: 8px;
+    margin: 4px 0; font-size: 13px;
+  }
+
+  /* Log */
+  .log-area {
+    background: var(--bg); border-radius: 8px; padding: 14px;
+    height: 160px; overflow-y: auto; font-size: 11px;
+    line-height: 1.8; border: 1px solid var(--border);
+  }
+  .log-area::-webkit-scrollbar { width: 4px; }
+  .log-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .log-line { display: flex; gap: 10px; }
+  .log-time { color: var(--muted); min-width: 70px; }
+  .log-msg.ok { color: var(--green); }
+  .log-msg.err { color: var(--red); }
+  .log-msg.info { color: var(--accent); }
+  .log-msg.search { color: var(--amber); }
+
+  /* Full-width panel */
+  .panel-full { grid-column: 1 / -1; }
+
+  /* Refresh btn */
+  .refresh-btn {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); padding: 5px 12px;
+    border-radius: 6px; cursor: pointer; font-family: var(--mono);
+    font-size: 11px; transition: all .2s;
+  }
+  .refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⬡</div>
+      <div>
+        <h1>P2P <span>Index</span></h1>
+        <div style="color:var(--muted);font-size:11px;margin-top:2px">Super-Pair · Serveur Central</div>
+      </div>
+    </div>
+    <div class="status-dot"><span class="dot"></span> En ligne · TCP :9000 · HTTP :9001</div>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Pairs connectés</div>
+      <div class="stat-value green" id="stat-pairs">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Fichiers indexés</div>
+      <div class="stat-value" id="stat-files">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Dernière activité</div>
+      <div class="stat-value amber" id="stat-time" style="font-size:18px">—</div>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- Register panel -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Enregistrer un pair <span class="tag">REGISTER</span></div>
+      </div>
+      <div class="panel-body">
+        <div class="field">
+          <label>Adresse IP : Port</label>
+          <input type="text" id="reg-ip" placeholder="192.168.1.10:8001">
+        </div>
+        <div class="field">
+          <label>Fichiers partagés (séparés par virgule)</label>
+          <input type="text" id="reg-files" placeholder="doc.txt, image.png, data.csv">
+        </div>
+        <button class="btn btn-primary" onclick="registerPair()">⊕ Enregistrer</button>
+        <div class="result" id="reg-result"></div>
+      </div>
+    </div>
+
+    <!-- Search panel -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Rechercher un fichier <span class="tag">SEARCH</span></div>
+      </div>
+      <div class="panel-body">
+        <div class="field">
+          <label>Nom du fichier</label>
+          <input type="text" id="search-file" placeholder="document.pdf" onkeydown="if(event.key==='Enter')searchFile()">
+        </div>
+        <button class="btn btn-green" onclick="searchFile()">⌕ Rechercher</button>
+        <div class="result" id="search-result"></div>
+      </div>
+    </div>
+
+    <!-- Pairs table - full width -->
+    <div class="panel panel-full">
+      <div class="panel-head">
+        <div class="panel-title">Pairs enregistrés</div>
+        <button class="refresh-btn" onclick="loadPairs()">↺ Rafraîchir</button>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <div class="peers-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Adresse IP:Port</th>
+                <th>Fichiers partagés</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="pairs-tbody">
+              <tr><td colspan="4" class="empty">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log panel - full width -->
+    <div class="panel panel-full">
+      <div class="panel-head">
+        <div class="panel-title">Journal d'activité</div>
+        <button class="refresh-btn" onclick="document.getElementById('log').innerHTML=''">✕ Effacer</button>
+      </div>
+      <div class="panel-body">
+        <div class="log-area" id="log"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:9001/api';
+
+function log(msg, type='info') {
+  const now = new Date().toLocaleTimeString('fr-FR');
+  const div = document.getElementById('log');
+  div.innerHTML += `<div class="log-line"><span class="log-time">${now}</span><span class="log-msg ${type}">${msg}</span></div>`;
+  div.scrollTop = div.scrollHeight;
+}
+
+async function loadPairs() {
+  try {
+    const res = await fetch(`${API}/pairs`);
+    const pairs = await res.json();
+
+    document.getElementById('stat-pairs').textContent = pairs.length;
+    const totalFiles = pairs.reduce((acc, p) =>
+      acc + (p.fichiers ? p.fichiers.split(',').filter(f=>f.trim()).length : 0), 0);
+    document.getElementById('stat-files').textContent = totalFiles;
+    document.getElementById('stat-time').textContent = new Date().toLocaleTimeString('fr-FR');
+
+    const tbody = document.getElementById('pairs-tbody');
+    if (!pairs.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">Aucun pair enregistré</td></tr>';
+      return;
+    }
+    tbody.innerHTML = pairs.map(p => {
+      const tags = p.fichiers
+        ? p.fichiers.split(',').map(f => `<span class="file-tag">${f.trim()}</span>`).join('')
+        : '<span style="color:var(--muted)">aucun</span>';
+      return `<tr>
+        <td style="color:var(--muted)">${p.id}</td>
+        <td><span class="ip-badge">${p.ip}</span></td>
+        <td><div class="files-list">${tags}</div></td>
+        <td><button class="btn btn-ghost" onclick="deletePair('${p.ip}')">✕ Retirer</button></td>
+      </tr>`;
+    }).join('');
+  } catch(e) {
+    log('Impossible de contacter le serveur — lancez super-pair d\'abord', 'err');
+  }
+}
+
+async function registerPair() {
+  const ip = document.getElementById('reg-ip').value.trim();
+  const fichiers = document.getElementById('reg-files').value.trim();
+  const box = document.getElementById('reg-result');
+
+  if (!ip || !fichiers) {
+    box.className = 'result show error';
+    box.innerHTML = '⚠ Remplissez tous les champs';
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API}/pairs`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ip, fichiers})
+    });
+    const data = await res.json();
+    box.className = 'result show success';
+    box.innerHTML = `✓ ${data.result}`;
+    log(`REGISTER ${ip} → ${fichiers.split(',').length} fichier(s)`, 'ok');
+    loadPairs();
+    document.getElementById('reg-ip').value = '';
+    document.getElementById('reg-files').value = '';
+  } catch(e) {
+    box.className = 'result show error';
+    box.innerHTML = '✕ Erreur de connexion au serveur';
+    log('Erreur REGISTER: ' + e.message, 'err');
+  }
+}
+
+async function searchFile() {
+  const fichier = document.getElementById('search-file').value.trim();
+  const box = document.getElementById('search-result');
+  if (!fichier) { box.className='result show error'; box.innerHTML='⚠ Entrez un nom de fichier'; return; }
+
+  try {
+    const res = await fetch(`${API}/search?fichier=${encodeURIComponent(fichier)}`);
+    const data = await res.json();
+    log(`SEARCH "${fichier}" → ${data.pairs.length} pair(s)`, 'search');
+
+    if (!data.pairs.length) {
+      box.className = 'result show error';
+      box.innerHTML = `✕ Fichier <b>${fichier}</b> introuvable dans le réseau`;
+    } else {
+      box.className = 'result show success';
+      box.innerHTML = `✓ <b>${fichier}</b> trouvé chez :<br>` +
+        data.pairs.map(ip => `<span class="ip-result">⬡ ${ip}</span>`).join('<br>');
+    }
+  } catch(e) {
+    box.className = 'result show error';
+    box.innerHTML = '✕ Erreur de connexion';
+  }
+}
+
+async function deletePair(ip) {
+  if (!confirm(`Retirer le pair ${ip} de l'index ?`)) return;
+  await fetch(`${API}/pairs/${encodeURIComponent(ip)}`, {method:'DELETE'});
+  log(`Pair retiré: ${ip}`, 'err');
+  loadPairs();
+}
+
+// Init
+loadPairs();
+setInterval(loadPairs, 5000);
+log('Interface P2P chargée', 'info');
+log('En attente de connexions sur TCP :9000 et HTTP :9001', 'info');
+</script>
+</body>
+</html>
